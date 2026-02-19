@@ -1,0 +1,106 @@
+<IfModule mod_headers.c>
+
+    # Apply only to Contact Form 7 REST API
+    SetEnvIf Request_URI "^/wp-json/contact-form-7/" CF7
+
+    # Remove any existing CORS headers
+    Header always unset Access-Control-Allow-Origin env=CF7
+    Header always unset Access-Control-Allow-Methods env=CF7
+    Header always unset Access-Control-Allow-Headers env=CF7
+    Header always unset Access-Control-Allow-Credentials env=CF7
+
+    # Force static allowed origin
+    Header always set Access-Control-Allow-Origin "https://www.nudm.mohua.gov.in" env=CF7
+
+    # Allow only POST method
+    Header always set Access-Control-Allow-Methods "POST" env=CF7
+
+    # Allow only required headers
+    Header always set Access-Control-Allow-Headers "Content-Type" env=CF7
+
+    # Disable credentials
+    Header always set Access-Control-Allow-Credentials "false" env=CF7
+
+</IfModule>
+# === CUSTOM SECURITY RULE (ADD HERE) ===
+<If "%{REQUEST_URI} =~ m#^/wp-json/contact-form-7/# && %{REQUEST_METHOD} != 'POST'">
+    Require all denied
+</If>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-XSS-Protection "1; mode=block"
+</IfModule>
+<IfModule mod_headers.c>
+    Header unset X-Powered-By
+    Header always unset Server
+</IfModule>
+
+
+
+#Begin Really Simple Auto Prepend File
+#<IfModule mod_php7.c>
+#php_value auto_prepend_file /var/www/html/wp-content/advanced-headers.php
+#</IfModule>
+#<IfModule mod_php.c>
+#php_value auto_prepend_file /var/www/html/wp-content/advanced-headers.php
+#</IfModule>
+#<Files ".user.ini">
+#<IfModule mod_authz_core.c>
+#Require all denied
+#</IfModule>
+#<IfModule !mod_authz_core.c>
+#Order deny,allow
+#Deny from all
+#</IfModule>
+#</Files>
+RewriteEngine On
+
+
+# Prevent redirect loop: Only redirect if NOT already using www
+RewriteCond %{HTTP_HOST} ^nudm\.mohua\.gov\.in$ [NC]
+RewriteRule ^(.*)$ https://www.nudm.mohua.gov.in/$1 [R=301,L]
+
+# WordPress default rules
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Content-Security-Policy "frame-ancestors 'self'"
+</IfModule>
+
+# END WordPress
+# BEGIN FRedirect_ErrorDocument
+# The directives (lines) between "BEGIN FRedirect_ErrorDocument" and "END FRedirect_ErrorDocument" are
+# dynamically generated, and should only be modified via WordPress filters.
+# Any changes to the directives between these markers will be overwritten.
+ErrorDocument 404 /index.php?error=404
+# END FRedirect_ErrorDocument
+
+
+<FilesMatch "^(file1\.ext|file2\.ext|file3\.ext)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<FilesMatch "^(wp-config\.php|wp-login\.php|index\.php)$">
+    Require all granted
+</FilesMatch>
+
+<FilesMatch "^(unwanted-file1\.ext|unwanted-file2\.ext)$">
+    Require all denied
+</FilesMatch>
+
+<FilesMatch "^\.ht">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
